@@ -1,0 +1,42 @@
+name: Bug report
+description: Something in Purgatory doesn't work or looks wrong.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you did, what you expected and what you got.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Purgatory version
+      placeholder: "0.1.0"
+    validations:
+      required: true
+  - type: input
+    id: orca
+    attributes:
+      label: OrcaSlicer version and OS
+      placeholder: "2.6.0 on Windows 11"
+    validations:
+      required: true
+  - type: input
+    id: printer
+    attributes:
+      label: Printer, AMS/MMU and nozzle
+      placeholder: "Bambu Lab H2D, 2x AMS 2 Pro, 0.4 mm"
+    validations:
+      required: true
+  - type: dropdown
+    id: tab
+    attributes:
+      label: Where?
+      options: [Overview, Flush Values, Calibrate, Colour Changes, Filaments, Costs, History, Settings, Test print, Other]
+  - type: textarea
+    id: extra
+    attributes:
+      label: Screenshots or logs
+      description: Please remove access codes, API keys and serial numbers first.

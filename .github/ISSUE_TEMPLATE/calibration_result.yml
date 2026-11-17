@@ -1,0 +1,45 @@
+name: Calibration result
+description: Share how a calibration print came out on your printer.
+labels: [calibration-result]
+body:
+  - type: input
+    id: printer
+    attributes:
+      label: Printer, AMS/MMU and nozzle
+      placeholder: "Prusa XL 5-tool, 0.4 mm"
+    validations:
+      required: true
+  - type: input
+    id: filament
+    attributes:
+      label: Filaments
+      placeholder: "Generic PLA black and white"
+    validations:
+      required: true
+  - type: textarea
+    id: values
+    attributes:
+      label: Values
+      description: Orca's value, your proven value and how many rounds it took for each swap.
+    validations:
+      required: true
+  - type: textarea
+    id: photos
+    attributes:
+      label: Photos of the blocks
+      description: Good light, ideally against a white background.
+  - type: dropdown
+    id: tower
+    attributes:
+      label: Does your real print use a prime tower?
+      options: [Yes, No]
+  - type: dropdown
+    id: real
+    attributes:
+      label: Did the proven values hold up on a real print?
+      options: [Yes, clean, Some bleed, Not printed yet]
+  - type: textarea
+    id: time
+    attributes:
+      label: Time and filament
+      description: Estimated vs actual test print time, and anything you noticed.

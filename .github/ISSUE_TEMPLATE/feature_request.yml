@@ -1,0 +1,15 @@
+name: Feature request
+description: An idea to make Purgatory more useful.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like?
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why does it help?
+      description: Your printer setup and the problem it solves.
