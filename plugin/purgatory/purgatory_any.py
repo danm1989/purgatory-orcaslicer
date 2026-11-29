@@ -23,7 +23,7 @@
 
 """Purgatory: shows where your multicolour purge goes after each slice and how to optimise it.
 
-Reads the G-code only, never edits it. The printer link is opt-in and read-only."""
+Reads the G-code only, never edits it. Live Link is opt-in and read-only."""
 
 import copy
 import json
@@ -2156,14 +2156,10 @@ def flush_apply(picks):
     report = last["report"]
     cells = cellsFromReport(report, picks)
     if not cells:
-        return {"type": "flush_applied", "ok": False, "text": "Tick at least one flush value to apply."}
+        return {"type": "flush_applied", "ok": False, "text": "Select at least one flush value to apply."}
     host = getattr(orca, "host", None)
     plater = host.plater() if callable(getattr(host, "plater", None)) else None
     export = getattr(plater, "export_3mf_copy", None)
-    if not callable(export):
-        return {"type": "flush_applied", "ok": False,
-                "text": "This version of OrcaSlicer can't hand plugins a copy of the project, so the values "
-                        "can't be applied automatically. Type them into Flushing volumes instead."}
     try:
         proj = str(plater.project_path() or "") if callable(getattr(plater, "project_path", None)) else ""
     except Exception:
@@ -2191,7 +2187,7 @@ def flush_apply(picks):
             "changes": [{"from": a + 1, "to": b + 1, "old": round(o), "new": round(n)} for _, a, b, o, n in changed],
             "text": (f"Saved a copy of your project with {len(changed)} new flush value"
                      f"{'s' if len(changed) != 1 else ''}. Open it in OrcaSlicer (File ▸ Open project) and "
-                     "slice. Your original project is unchanged.")}
+                     "slice. Your original project remains unchanged.")}
 
 
 # Flush test print
@@ -2393,16 +2389,13 @@ def flush_test(picks):
     report = last["report"]
     bands = test_bands(picks)
     if not bands:
-        return {"type": "flush_tested", "ok": False, "text": "Tick at least one colour swap to test."}
+        return {"type": "flush_tested", "ok": False, "text": "Select at least one colour swap to test."}
     bands = groupBands(bands)
     in_test = set(bands) | {(b, a) for a, b in bands}
     cells = [c for c in cellsFromReport(report, picks) if (c[1], c[2]) in in_test]
     host = getattr(orca, "host", None)
     plater = host.plater() if callable(getattr(host, "plater", None)) else None
     export = getattr(plater, "export_3mf_copy", None)
-    if not callable(export):
-        return {"type": "flush_tested", "ok": False,
-                "text": "This version of OrcaSlicer can't hand plugins a copy of the project, so the test print can't be made."}
     try:
         proj = str(plater.project_path() or "") if callable(getattr(plater, "project_path", None)) else ""
     except Exception:
@@ -2442,7 +2435,7 @@ def flush_test(picks):
     log.info("Wrote a %d-band flush test to %s", len(bands), dst)
     return {"type": "flush_tested", "ok": True, "path": str(dst), "bands": key, "band_mm": round(band_h, 2),
             "text": (f"Saved a test project with {len(bands)} block{'s' if len(bands) != 1 else ''}. Open it in OrcaSlicer "
-                     "(File ▸ Open project), slice and print it. If a block sits off the plate, press A to arrange. Your original project is unchanged.")}
+                     "(File ▸ Open project), slice and print it. If a block sits off the plate, press A to arrange. Your original project remains unchanged.")}
 
 
 # Flush calibration
@@ -2568,7 +2561,7 @@ def cal_test(keys):
     by_key = {p["key"]: p for p in calr.get("pairs", [])}
     keys = [k for k in (keys if isinstance(keys, list) else []) if isinstance(k, str) and k in by_key]
     if not keys:
-        return {"type": "cal_tested", "ok": False, "text": "Tick at least one colour swap to calibrate."}
+        return {"type": "cal_tested", "ok": False, "text": "Select at least one colour swap to calibrate."}
     cal = cal_load()
     by_pair = {(p["frm"]["index"], p["to"]["index"]): p["key"] for p in calr.get("pairs", [])}
     todo = []
@@ -2600,14 +2593,11 @@ def cal_test(keys):
         cells.append((p["extruder"], a, b, int(math.ceil(float(rec["next"]) / mult)) if mult > 0 else int(rec["next"])))
         info.append({"key": k, "a": a + 1, "b": b + 1, "value": rec["next"]})
     if not bands:
-        return {"type": "cal_tested", "ok": False, "text": "The ticked swaps are already calibrated. Use Test again on a swap to start it over."}
+        return {"type": "cal_tested", "ok": False, "text": "The selected swaps are already calibrated. Use Test again on a swap to start it over."}
     bands = groupBands(bands)
     host = getattr(orca, "host", None)
     plater = host.plater() if callable(getattr(host, "plater", None)) else None
     export = getattr(plater, "export_3mf_copy", None)
-    if not callable(export):
-        return {"type": "cal_tested", "ok": False,
-                "text": "This version of OrcaSlicer can't hand plugins a copy of the project, so the test print can't be made."}
     try:
         proj = str(plater.project_path() or "") if callable(getattr(plater, "project_path", None)) else ""
     except Exception:
@@ -2655,7 +2645,7 @@ def cal_test(keys):
     return {"type": "cal_tested", "ok": True, "path": str(dst),
             "text": (f"Saved a calibration test with {len(bands)} block{'s' if len(bands) != 1 else ''}. Open it in OrcaSlicer "
                      "(File ▸ Open project), slice and print it, then mark each block below. If a block sits off the plate, press A to arrange. "
-                     "Your original project is unchanged.")}
+                     "Your original project remains unchanged.")}
 
 
 def cal_mark(cal, marks):
@@ -3047,9 +3037,9 @@ PAGE = r"""<!DOCTYPE html>
   <h2>Purgatory</h2>
   <span class="sub" id="sub">Waiting for a slice…</span>
   <span class="grow"></span>
-  <span class="chip" id="pchip" title="Printer link" style="display:none"><span class="dot"></span><span id="pchip-t"></span></span>
-  <button id="refresh" title="Analyse the last slice again">Re-analyse</button>
-  <button id="ap-btn" title="Settings: printer link, timings, appearance and costs"><span class="ndot gdot" id="nb-gear" hidden></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+  <span class="chip" id="pchip" title="Live Link" style="display:none"><span class="dot"></span><span id="pchip-t"></span></span>
+  <button id="refresh" title="Analyse the slice again">Re-analyse</button>
+  <button id="ap-btn" title="Settings: Live Link, Timings, Appearance and Costs"><span class="ndot gdot" id="nb-gear" hidden></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
 </header>
 <div class="brandbar"></div>
 <div id="sp" role="dialog" aria-label="Settings">
@@ -3057,7 +3047,7 @@ PAGE = r"""<!DOCTYPE html>
     <span class="grow"></span><button type="button" id="sp-close" title="Close settings">Close</button></div>
   <div class="sp-pane on" data-s="printer" id="printer">
   <div id="pbody" class="note" style="margin-top:0">Optional: check your AMS or MMU matches the slice.</div>
-  <div id="psetup"><h4>Link settings</h4>
+  <div id="psetup"><h4>Live Link Settings</h4>
     <form class="link" id="pform" autocomplete="off">
       <label for="pkind">Printer</label>
       <select id="pkind"><option value="off">Off</option><option value="bambu">Bambu Lab (LAN mode)</option>
@@ -3085,7 +3075,7 @@ PAGE = r"""<!DOCTYPE html>
   <button data-v="costs" role="tab">Costs</button>
   <button data-v="history" role="tab">History</button>
 </nav>
-<section class="view" data-v="overview"><div id="out"><div class="empty">Slice a plate with more than one filament to see where the purge goes.</div></div></section>
+<section class="view" data-v="overview"><div id="out"><div class="empty">Slice a multi colour print to see purge analysis</div></div></section>
 <section class="view" data-v="flush" id="v-flush"><div class="empty">Slice a plate first.</div></section>
 <section class="view" data-v="calibrate"><div id="v-cal"><div class="empty">Slice a plate first.</div></div></section>
 <section class="view" data-v="changes" id="v-changes"><div class="empty">Slice a plate first.</div></section>
@@ -3134,7 +3124,7 @@ PAGE = r"""<!DOCTYPE html>
       return '<div class="th' + (cur.theme === t[0] ? " on" : "") + '" data-th="' + t[0] + '">' + thumb(t[0]) + '<div class="th-n">' + t[1] + '</div><div class="th-s">' + t[2] + "</div></div>";
     }).join("") + "</div></div>";
     if (cur.theme === "custom") {
-      h += '<div class="row"><h4>Custom colours</h4><div class="cols">' + KEYS.map(function (k) {
+      h += '<div class="row"><h4>Custom Colours</h4><div class="cols">' + KEYS.map(function (k) {
         return '<label><input type="color" data-c="' + k[0] + '" value="' + cur.custom[k[0]] + '">' + k[1] + "</label>";
       }).join("") + "</div></div>";
     }
@@ -3143,7 +3133,7 @@ PAGE = r"""<!DOCTYPE html>
     }).join("") + "</select>" + seg("size", [[90, "Small"], [100, "Default"], [110, "Large"], [120, "Extra large"]], cur.size) + "</div></div>";
     h += '<div class="row" id="ap-costs"><h4>Currency</h4><div class="pair"><select id="ap-ccur" aria-label="Currency">' + CCY.map(function (c) {
       return '<option value="' + c[0] + '"' + (window.purgCcy === c[0] ? " selected" : "") + ">" + c[1] + "</option>";
-    }).join("") + '</select><div class="note">Currency only changes the symbol. Prices come from your filament profiles.</div></div></div>';
+    }).join("") + '</select><div class="note">Currency only changes the price unit. Prices come from your filament profiles.</div></div></div>';
     h += '<div class="acts"><button id="ap-reset">Reset</button><span class="hint">Changes show as you pick. Only this tab changes.</span><span class="grow"></span>' +
       '<button id="ap-cancel">Cancel</button><button class="save" id="ap-save">Save</button></div>';
     box.innerHTML = h;
@@ -3414,7 +3404,7 @@ PAGE = r"""<!DOCTYPE html>
     cont: "Optional extra on top of the estimate. Purgatory suggests one per swap but adds none unless you type it or click the suggestion.",
     nv: "What applying sets: estimated need plus any contingency in this row.",
     rec: "Estimated need plus Purgatory's suggested contingency. It doesn't change when you edit. ↑ more than now, ↓ less.",
-    after: "What applying it changes over the whole print. Tick Show each change to see it per filament change (one per layer where the swap happens)."
+    after: "What applying it changes over the whole print. Select Show each change to see it per filament change (one per layer where the swap happens)."
   };
   function th(label, tip, cls) { return '<th class="' + (cls || "") + '"><span class="tip" tabindex="0" data-tip="' + esc(tip) + '">' + esc(label) + ' <i>?</i></span></th>'; }
   function explain(x) {  // one plain sentence per row, shown on hover
@@ -3427,7 +3417,7 @@ PAGE = r"""<!DOCTYPE html>
     return s + why + to + (p.count ? "" : " This swap isn't used in this slice.");
   }
   function flushHTML(r) {
-    if (!r.flush_pairs || !r.flush_pairs.length) return '<h3 style="margin-top:0">Recommended flush values</h3><div class="note">No flush values to check in this slice.</div>';
+    if (!r.flush_pairs || !r.flush_pairs.length) return '<h3 style="margin-top:0">Recommended Flush Values</h3><div class="note">No flush values to check in this slice.</div>';
     flushState.margin = r.flush_margin_pct;
     flushState.cont = { by_step: Object.assign({}, (r.flush_contingency || {}).by_step), by_pair: Object.assign({}, (r.flush_contingency || {}).by_pair) };
     var anyMult = r.flush_pairs.some(function (p) { return p.mult !== 1; });
@@ -3446,22 +3436,22 @@ PAGE = r"""<!DOCTYPE html>
         pctIn("cpair", p.pkey, flushState.cont.by_pair[p.pkey], "", "Contingency for this swap only") + '%<span class="sub c-src"></span></td>' +
         '<td class="n c-nv"></td><td class="n c-rec"></td>' + (anyMult ? '<td class="n c-cell"></td>' : "") + '<td class="n c-after"></td></tr>';
     }).join("");
-    return '<h3 style="margin-top:0">Recommended flush values</h3>' +
-      '<div class="note" style="margin:-4px 0 10px">One row per colour swap. Tick what to change, then apply. Nothing changes in Orca until you do.</div>' +
+    return '<h3 style="margin-top:0">Recommended Flush Values</h3>' +
+      '<div class="note" style="margin:-4px 0 10px">One row per colour swap. Select what to change, then apply. Nothing changes in Orca until you do.</div>' +
       '<div class="fsum" id="fsum"><div><span class="k">Flush in this slice</span><b id="fs-now"></b></div>' +
-      '<div><span class="k">With the ticked values</span><b id="fs-after"></b> <span id="fs-d"></span></div>' +
+      '<div><span class="k">With the selected values</span><b id="fs-after"></b> <span id="fs-d"></span></div>' +
       '<div><span class="k">Swaps that may bleed</span><b id="fs-risk"></b></div>' +
       '<label class="chk fper" title="After applying: show the change per filament change instead of over the whole print"><input type="checkbox" id="fper"' + (flushState.each ? " checked" : "") + "> Show each change</label></div>" +
-      '<table id="ftable"><thead><tr><th><input type="checkbox" id="fall" title="Tick all"></th><th>Colour swap</th><th class="n">Times</th>' +
+      '<table id="ftable"><thead><tr><th><input type="checkbox" id="fall" title="Select all"></th><th>Colour swap</th><th class="n">Times</th>' +
       th("This slice", TIP.slice, "n") + th("Estimated need", TIP.need, "n") + th("Contingency", TIP.cont, "n") + th("New value", TIP.nv, "n") + th("Recommended", TIP.rec, "n") +
       (anyMult ? th("Enter in table", "Orca multiplies the table by your flush multiplier. Type this number in.", "n") : "") +
       th("After applying", TIP.after, "n") + '</tr></thead><tbody id="fbody">' + body + "</tbody></table>" +
       '<div class="note" style="margin-top:4px">* Cut capped at 60% for now.</div>' +
-      '<div class="advice" style="margin-top:10px"><div class="t"><span>Apply the ticked values</span></div>' +
+      '<div class="advice" style="margin-top:10px"><div class="t"><span>Apply the selected values</span></div>' +
       '<div class="d">Saves a copy of your project with these values. Your original isn\'t touched.</div>' +
       '<div style="margin-top:8px"><button id="fapply" type="button">Make a project copy with <span id="fcount">0</span> new values</button><div class="note" id="fresult" style="margin-top:6px"></div></div></div>' +
       '<div class="advice" style="margin-top:10px"><div class="t"><span>Print a flush test first</span></div>' +
-      '<div class="d">Small blocks, one per ticked swap, to check for streaks first.</div>' +
+      '<div class="d">Small blocks, one per selected swap, to check for streaks first.</div>' +
       '<div style="margin-top:8px"><button id="ftest" type="button">Make a flush test with <span id="ftcount">0</span> blocks</button>' +
       '<div class="note" id="ftresult" style="margin-top:6px"></div><div id="ftkey"></div></div></div>';
   }
@@ -3519,7 +3509,7 @@ PAGE = r"""<!DOCTYPE html>
       var cc = tr.querySelector(".c-cell"); if (cc) setText(cc, ok ? "–" : x.cell + " (×" + x.p.mult + ")");
       var aft;
       if (ok) aft = '<span class="muted">No change</span>';
-      else if (!on) aft = '<span class="muted">Not ticked</span>';
+      else if (!on) aft = '<span class="muted">Not selected</span>';
       else {
         var dd = flushState.each && x.p.count ? x.dg / x.p.count : x.dg, gg = flushState.each ? (Math.abs(dd) < 1 ? Math.abs(dd).toFixed(2) + " g" : g(Math.abs(dd))) : g(Math.abs(dd));
         aft = '<span class="pill ok">Clean</span><span class="sub">' + (!x.p.count ? "not used in this slice" : (dd < 0 ? "−" : "+") + gg + " flush" + (flushState.each ? " each" : "")) + "</span>";
@@ -3582,13 +3572,13 @@ PAGE = r"""<!DOCTYPE html>
     });
     $("ftest").addEventListener("click", function () {
       var p = flushState.picks || [];
-      $("ftresult").textContent = p.length ? "Writing the test project…" : "Tick at least one colour swap.";
+      $("ftresult").textContent = p.length ? "Writing the test project…" : "Select at least one colour swap.";
       $("ftkey").innerHTML = "";
       if (p.length) orca.postMessage({ type: "flush_test", picks: p });
     });
     $("fapply").addEventListener("click", function () {
       var p = flushState.picks || [];
-      $("fresult").textContent = p.length ? "Writing the project copy…" : "Tick at least one value.";
+      $("fresult").textContent = p.length ? "Writing the project copy…" : "Select at least one value.";
       if (p.length) orca.postMessage({ type: "flush_apply", picks: p });
     });
   }
@@ -3620,7 +3610,7 @@ PAGE = r"""<!DOCTYPE html>
   }
   function renderCal() {
     var el = $("v-cal"); if (!el) return;
-    var h = '<h3 style="margin-top:0">Flush calibration</h3><div class="note" style="margin:-4px 0 10px">Find the lowest flush each swap really needs. Print a test, mark the blocks, repeat until each swap is proven.</div>';
+    var h = '<h3 style="margin-top:0">Flush Calibration</h3><div class="note" style="margin:-4px 0 10px">Find the lowest flush each swap really needs. Print a test, mark the blocks, repeat until each swap is proven.</div>';
     var pend = cal && cal.pending;
     if (pend) {
       h += '<div class="advice"><div class="t"><span>Mark the test made ' + esc(pend.made) + "</span></div>" +
@@ -3645,15 +3635,15 @@ PAGE = r"""<!DOCTYPE html>
     if (!lastReport) h += '<div class="empty">Slice a plate to pick swaps to calibrate.</div>';
     else if (!rows.length) h += '<div class="note">No flushing swaps in this slice.</div>';
     else {
-      h += "<h3>Swaps that may bleed</h3>" + (risky.length ? calTable(risky) : '<div class="note">None in this slice.</div>');
-      if (other.length) h += '<div class="advice fold' + (calOther ? " open" : "") + '" id="cother" style="margin-top:12px"><div class="t"><span><span class="chev">›</span>Other swaps</span>' +
+      h += "<h3>Swaps That May Bleed</h3>" + (risky.length ? calTable(risky) : '<div class="note">None in this slice.</div>');
+      if (other.length) h += '<div class="advice fold' + (calOther ? " open" : "") + '" id="cother" style="margin-top:12px"><div class="t"><span><span class="chev">›</span>Other Swaps</span>' +
         '<span class="save">' + other.length + "</span></div><div class=\"body\"><div>" + calTable(other) + "</div></div></div>";
       h += '<div style="margin-top:8px"><button id="cmake" type="button">Make a calibration test with <span id="ccount">0 blocks</span></button>' +
         (pend ? ' <span class="note">This replaces the unmarked test above.</span>' : "") + '<div class="note" id="ctime" style="margin-top:6px"></div><div class="note" id="cresult" style="margin-top:6px"></div></div>' +
         '<div class="note" style="margin-top:6px">Tip: calibrating every swap, not just the risky ones, has the potential to save the most printing time.</div>';
     }
     var saved = (cal && cal.pairs) || [];
-    h += '<div class="advice fold' + (calOpen ? " open" : "") + '" id="csaved" style="margin-top:16px"><div class="t"><span><span class="chev">›</span>Saved values</span>' +
+    h += '<div class="advice fold' + (calOpen ? " open" : "") + '" id="csaved" style="margin-top:16px"><div class="t"><span><span class="chev">›</span>Saved Values</span>' +
       '<span class="save">' + saved.filter(function (c) { return c.status === "proven"; }).length + " proven</span></div>" +
       '<div class="body"><div><div class="note" style="margin-top:8px">Calibrated swaps appear here once you mark a test. Proven values are used exactly as printed.</div>' +
       '<div class="fctl" style="margin-top:8px"><button id="cexp" type="button">Export</button> <button id="cimp" type="button">Import</button><input id="cfile" type="file" accept=".json,application/json" hidden></div>';
@@ -3696,7 +3686,7 @@ PAGE = r"""<!DOCTYPE html>
     });
     if ($("cmake")) $("cmake").addEventListener("click", function () {
       var keys = Object.keys(calPick);
-      calRes = null; $("cresult").className = "note"; $("cresult").textContent = keys.length ? "Writing the test project…" : "Tick at least one colour swap.";
+      calRes = null; $("cresult").className = "note"; $("cresult").textContent = keys.length ? "Writing the test project…" : "Select at least one colour swap.";
       if (keys.length) orca.postMessage({ type: "cal_test", keys: keys });
     });
     if ($("cmark")) $("cmark").addEventListener("click", function () {
@@ -3726,7 +3716,7 @@ PAGE = r"""<!DOCTYPE html>
       if (!t) return "";
       var sub = t.saving_s > 0 ? (t.print_s ? "about " + Math.max(1, Math.round(100 * t.saving_s / t.print_s)) + "% of the " + hm(t.print_s) + " print" : "flush cuts + regrouping") :
         (t.change_s ? "changes take about " + hm(t.change_s) : "");
-      return '<div class="card st" title="' + esc(timeBasis(t)) + '" style="--i:' + (ci++) + '"><div class="k">Time saved <span class="est">est.</span></div><div class="v">' +
+      return '<div class="card st" title="' + esc(timeBasis(t)) + '" style="--i:' + (ci++) + '"><div class="k">Time Saved <span class="est">est.</span></div><div class="v">' +
         (t.saving_s > 0 ? "≈ " + hm(t.saving_s) : "–") + '</div><div class="s">' + esc(sub) + "</div></div>";
     }
     function card(k, v, s, hero) {
@@ -3734,18 +3724,18 @@ PAGE = r"""<!DOCTYPE html>
         '</div><div class="s">' + (s || "") + '</div></div>';
     }
     var html = '<div class="cards">' +
-      card("Purge waste", g(r.waste_g), r.waste_pct + "% of all filament", true) +
-      card("Filament changes", esc(r.changes), r.purging_changes !== r.changes ? esc(r.purging_changes) + " needed a flush" :
+      card("Purge Waste", g(r.waste_g), r.waste_pct + "% of all filament", true) +
+      card("Filament Changes", esc(r.changes), r.purging_changes !== r.changes ? esc(r.purging_changes) + " needed a flush" :
            esc(r.layers_with_changes) + " of " + esc(r.layers) + " layers") +
-      card(r.flush_in_tower ? "Flush (inside tower)" : "Flush", g(r.flush_g), r.has_matrix ? "from your flushing volumes" : "no flushing matrix in G-code") +
-      card("Prime tower", g(r.tower_g), r.tower_g ? "" : "no tower") +
+      card(r.flush_in_tower ? "Flush (Inside Tower)" : "Flush", g(r.flush_g), r.has_matrix ? "from your flushing volumes" : "no flushing matrix in G-code") +
+      card("Prime Tower", g(r.tower_g), r.tower_g ? "" : "No tower") +
       card("Model", g(r.model_g), "parts, supports, brim") +
-      card("Purge cost", '<span id="ov-wc">&ndash;</span>', '<span id="ov-wcs">see Costs</span>') +
+      card("Purge Cost", '<span id="ov-wc">&ndash;</span>', '<span id="ov-wcs">see Costs</span>') +
       timeCard(r.time) + "</div>";
     if (r.advice.length) {
-      html += "<h3>Suggested optimisations</h3>";
+      html += "<h3>Suggested Optimisations</h3>";
       var saved = r.advice.filter(function (a) { return a.saving_g; }).length;
-      if (saved > 1) html += '<div class="note" style="margin:-4px 0 8px">Savings overlap, so they don\'t add up.</div>';
+      if (saved > 1) html += '<div class="note" style="margin:-4px 0 8px">Savings overlap, they’re not totalled in the aggregate</div>';
       r.advice.forEach(function (a, ai) {
         var to = { flush: "flush", flush_low: "flush", grouping: "filaments", split: "changes", tower: "changes" }[a.kind];
         html += '<div class="advice fold st" style="--i:' + (ai + 5) + '"><div class="t"><span><span class="chev">›</span>' + esc(a.title) + "</span>" +
@@ -3777,12 +3767,12 @@ PAGE = r"""<!DOCTYPE html>
       });
       if (r.advice.some(function (a) { return a.saving_s > 0; })) html += '<div class="note">' + esc(timeBasis(r.time)) + "</div>";
     } else {
-      html += '<h3>Suggested optimisations</h3><div class="advice"><div class="t">No optimisations found</div>' +
-        '<div class="d">This slice already looks lean.</div></div>';
+      html += '<h3>Suggested Optimisations</h3><div class="advice"><div class="t">No optimisations found</div>' +
+        '<div class="d">This slice is already well optimised.</div></div>';
     }
     var ov = html; html = "";
     var fl = flushHTML(r);
-    html = "<h3 style=\"margin-top:0\">Where the changes happen</h3>" +
+    html = "<h3 style=\"margin-top:0\">Where the Changes Happen</h3>" +
       '<div class="chart-seg" id="cseg"><button data-c="bars" class="on">Changes per Layer</button><button data-c="tl">Filament Timeline</button></div>' +
       '<div class="chart on" data-c="bars">' + hist(r.histogram, r.filaments) + "</div>" +
       '<div class="chart" data-c="tl">' + timeline(r.timeline, r.filaments) + "</div>";
@@ -3791,7 +3781,7 @@ PAGE = r"""<!DOCTYPE html>
         (r.busiest_layer.z != null ? " (Z " + r.busiest_layer.z.toFixed(2) + " mm)" : "") + " with " +
         esc(r.busiest_layer.changes) + (r.busiest_layer.changes === 1 ? " change" : " changes") + ".</div>";
     }
-    html += '<div class="two"><div><h3>Costliest colour changes</h3>';
+    html += '<div class="two"><div><h3>Costliest Colour Changes</h3>';
     if (r.transitions.length) {
       html += '<table><tr><th>From → to</th><th class="n">Times</th><th class="n">Each</th><th class="n">Total</th></tr>' +
         r.transitions.map(function (t) {
@@ -3802,7 +3792,7 @@ PAGE = r"""<!DOCTYPE html>
     } else {
       html += '<div class="note">No flush was needed between the filaments used (each sat in its own hotend).</div>';
     }
-    html += "</div><div><h3>Changes by object</h3>";
+    html += "</div><div><h3>Changes by Object</h3>";
     html += '<table><tr><th>Object</th><th class="n">Changes</th><th class="n">Flush</th></tr>' +
       r.objects.map(function (o) {
         return "<tr><td>" + esc(o.name) + '</td><td class="n">' + o.changes + '</td><td class="n">' + g(o.g) + "</td></tr>";
@@ -3907,17 +3897,17 @@ PAGE = r"""<!DOCTYPE html>
     }
     var plates = m.rows.length;
     h += '<div class="cards">' +
-      card("Filament saved", g(t.g), plates ? "over " + t.prints + " print" + (t.prints === 1 ? "" : "s") + " of " + plates + " plate" + (plates === 1 ? "" : "s") : "nothing yet", true) +
-      card("Money saved", hcost(t.cost), t.cost.length ? "at each filament's price then" : "no prices yet") +
-      card('Time saved <span class="est">est.</span>', t.s ? "≈ " + hm(t.s) : "–", "flushing time only") +
-      card("Prints confirmed", esc(t.confirmed), t.confirmed ? "by the printer link" : "turn on the printer link to confirm") + "</div>";
+      card("Filament Saved", g(t.g), plates ? "over " + t.prints + " print" + (t.prints === 1 ? "" : "s") + " of " + plates + " plate" + (plates === 1 ? "" : "s") : "nothing yet", true) +
+      card("Money Saved", hcost(t.cost), t.cost.length ? "at each filament's price then" : "no prices yet") +
+      card('Time Saved <span class="est">est.</span>', t.s ? "≈ " + hm(t.s) : "–", "flushing time only") +
+      card("Prints Confirmed", esc(t.confirmed), t.confirmed ? "by Live Link" : "turn on Live Link to confirm") + "</div>";
     if (plates) {
-      h += "<h3>Running total</h3>" + (hchart(m.rows) || '<div class="note" style="margin-top:0">The chart starts once two plates have savings.</div>');
+      h += "<h3>Running Total</h3>" + (hchart(m.rows) || '<div class="note" style="margin-top:0">The chart starts once two plates have savings.</div>');
       h += '<h3>Plates</h3><table class="htab"><tr><th>Plate</th><th>Sliced</th><th class="n">Prints</th><th class="n">Filament</th><th class="n">Money</th><th class="n">Time</th><th class="n">Swaps</th><th></th></tr>' +
         m.rows.map(function (r) {
           var neg = (r.g || 0) < 0 ? ' class="n neg"' : ' class="n"';
           return "<tr><td>" + esc(r.title) + (r.printer ? '<span class="tag">' + esc(r.printer.replace(/ \d\.\d nozzle$/, "")) + "</span>" : "") + "</td><td>" + esc(hdate(r.last, true)) + "</td>" +
-            '<td class="n" title="' + (r.confirmed ? "Finished prints the printer link saw" : "Not confirmed: counted as one print") + '">' + (r.confirmed ? r.count + "× ✓" : "1") + "</td>" +
+            '<td class="n" title="' + (r.confirmed ? "Finished prints Live Link saw" : "Not confirmed: counted as one print") + '">' + (r.confirmed ? r.count + "× ✓" : "1") + "</td>" +
             "<td" + neg + ">" + (r.g < 0 ? "+" + g(-r.g * r.count) + " more" : g(r.g * r.count)) + "</td>" +
             "<td" + neg + ">" + (r.cost != null ? (r.cost < 0 ? "+" + money(-r.cost * r.count, r.symbol || "") + " more" : money(r.cost * r.count, r.symbol || "")) : "–") + "</td>" +
             "<td" + neg + ">" + (r.s ? (r.s < 0 ? "+" + hm(-r.s * r.count) + " more" : hm(r.s * r.count)) : "–") + "</td>" +
@@ -3963,7 +3953,7 @@ PAGE = r"""<!DOCTYPE html>
     });
     var h = '<div class="note" style="margin-top:0">Times for <b>' + esc(m.model) + "</b>. Purgatory uses these to estimate how long filament changes and flushing take.</div>" +
       '<ul class="tlist"><li><b>Printer profile:</b> the load and unload times from your Orca printer profile.</li>' +
-      "<li><b>Measured:</b> with the printer link on, Purgatory times each filament change while you print. Once it has " + m.min + " or more, it uses the median, the middle value, so one slow change doesn't skew it.</li>" +
+      "<li><b>Measured:</b> with Live Link on, Purgatory times each filament change while you print. Once it has " + m.min + " or more, it uses the median, the middle value, so one slow change doesn't skew it.</li>" +
       "<li><b>Your value:</b> type a time to override both. Clear it to go back.</li>" +
       "<li><b>Using:</b> what Purgatory uses for each step. Your value comes first, then measured, then the profile.</li></ul>" +
       '<table class="ttab"><tr><th>Step</th><th class="n">Printer profile</th><th class="n">Measured</th><th class="n">Your value</th><th class="n">Using</th></tr>' +
@@ -3979,13 +3969,13 @@ PAGE = r"""<!DOCTYPE html>
       '<div class="hacts"><label class="chk"><input type="checkbox" id="t-meas"' + (m.use_measured ? " checked" : "") + "> Use measured times</label>" +
       '<button type="button" id="t-save">Save</button><button type="button" id="t-clear"' + (m.rows.some(function (r) { return r.n; }) || m.change.n ? "" : " disabled") + ">Clear measured times</button></div>";
     if (m.change.n) h += '<div class="note">A whole filament change on this printer takes about <b>' + hm(m.change.median) + "</b> (median of " + m.change.n + " measured), flushing included.</div>";
-    h += '<div class="note"><b>Measuring.</b> ' + (m.link.kind === "octoprint" ? "OctoPrint doesn't report when a filament is unloading or loading, so changes can't be timed through it. Type your own times above. " :
+    h += '<div class="note"><b>Measuring.</b> ' + (m.link.kind === "octoprint" ? "OctoPrint doesn’t report when a filament is unloading or loading. Manually time a filament change and enter the value. " :
       m.link.on ?
-      "With the link on, Purgatory times each change while you print. " +
+      "With Live Link on, Purgatory times each change while you print. " +
       (m.link.model ? "Changes measured on " + esc(m.link.host) + " are filed under " + esc(m.link.model) + "." : "Changes measured on " + esc(m.link.host) + " will be filed under the printer you last sliced for.") +
       (m.models.length > 1 ? ' <label>That printer is: <select id="t-link">' + m.models.map(function (x) { return "<option" + (x === (m.link.model || m.model) ? " selected" : "") + ">" + esc(x) + "</option>"; }).join("") + "</select></label>" : "") :
-      'Turn on the printer link in <button type="button" class="linkbtn" data-settings="printer">Printer</button> and Purgatory will time real filament changes while you print.') +
-      " Flush speed can't be measured: time a purge and type it in.</div>";
+      'Turn on Live Link in <button type="button" class="linkbtn" data-settings="printer">Settings</button> and Purgatory will time the real filament changes whilst you print.') +
+      " The flush speed can’t be measured. Manually time a purge and enter the value.</div>";
     el.innerHTML = h;
     $("t-save").onclick = function () {
       var man = {};
@@ -4009,17 +3999,17 @@ PAGE = r"""<!DOCTYPE html>
       if (!t) return "";
       var sub = t.saving_s > 0 ? (t.print_s ? "about " + Math.max(1, Math.round(100 * t.saving_s / t.print_s)) + "% of the " + hm(t.print_s) + " print" : "flush cuts + regrouping") :
         (t.change_s ? "changes take about " + hm(t.change_s) : "");
-      return '<div class="card st" title="' + esc(timeBasis(t)) + '" style="--i:' + (ci++) + '"><div class="k">Time saved <span class="est">est.</span></div><div class="v">' +
+      return '<div class="card st" title="' + esc(timeBasis(t)) + '" style="--i:' + (ci++) + '"><div class="k">Time Saved <span class="est">est.</span></div><div class="v">' +
         (t.saving_s > 0 ? "≈ " + hm(t.saving_s) : "–") + '</div><div class="s">' + esc(sub) + "</div></div>";
     }
     function card(k, v, s, hero) {
       return '<div class="card st' + (hero ? " hero" : "") + '" style="--i:' + (ci++) + '"><div class="k">' + esc(k) + '</div><div class="v">' + v + '</div><div class="s">' + (s || "") + "</div></div>";
     }
     if (t) {
-      h += '<div class="cards">' + card("Print cost", money(t.all, sym), t.complete ? "model and waste" : t.priced + " of " + m.rows.length + " filaments priced", true) +
+      h += '<div class="cards">' + card("Print Cost", money(t.all, sym), t.complete ? "model and waste" : t.priced + " of " + m.rows.length + " filaments priced", true) +
         card("Model", money(t.model, sym), "parts, supports, brim") +
-        card("Purge waste", money(t.waste, sym), (t.all ? Math.round(100 * t.waste / t.all) : 0) + "% of the cost") +
-        (t.save > 0 ? card("Could save", money(t.save, sym), "with the suggested flush values") : "") + "</div>";
+        card("Purge Waste", money(t.waste, sym), (t.all ? Math.round(100 * t.waste / t.all) : 0) + "% of the cost") +
+        (t.save > 0 ? card("Could Save", money(t.save, sym), "with the suggested flush values") : "") + "</div>";
       if (t.all > 0) h += '<div class="cbar" title="Model and purge waste cost per filament">' + m.rows.map(function (r) {
         return (r.model_cost ? '<i style="width:' + (100 * r.model_cost / t.all) + "%;background:" + esc(r.colour) + '" title="' + esc(r.index + ". " + r.name) + ' model"></i>' : "");
       }).join("") + m.rows.map(function (r) {
@@ -4111,7 +4101,7 @@ PAGE = r"""<!DOCTYPE html>
     $("pbody").innerHTML = h;
     // Keep the checks where people look: the Filaments tab, and a warning on the Overview.
     var state = esc(KNAME[k] || k) + " · " + esc(STATUS[sn.status] || sn.status);
-    if (fl) fl.innerHTML = '<h3>Loaded on your printer <span class="tag">' + state + '</span></h3>' +
+    if (fl) fl.innerHTML = '<h3>Loaded on Your Printer <span class="tag">' + state + '</span></h3>' +
       (mt || '<div class="note" style="margin-top:0">' + (sn.status === "live" ? "Nothing to compare yet." : "Waiting for the printer's status.") + "</div>") +
       '<div class="note"><button type="button" class="linkbtn" data-settings="printer">Printer settings</button></div>';
     if (ovl) ovl.innerHTML = m.problems ? '<div class="advice warnbox"><div class="t"><span>⚠ Check your printer: ' + m.problems + " filament" + (m.problems === 1 ? " needs" : "s need") +

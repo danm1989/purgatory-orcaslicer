@@ -8,11 +8,11 @@ Best suited to H2D, IDEX, dual-nozzle and single-nozzle AMS/MMU printers.
 
 ### Added
 - **Overview**: purge waste, filament changes, flush and prime tower weight, purge cost, estimated time saving and suggested optimisations.
-- **Flush Values**: per-swap estimates that follow Orca's own flush volumes with no hidden contingency, a suggested contingency per swap (dark to light, light to dark, translucent, support, material change) that you can click to use or override, a New value column, an After applying column that shows the whole print or, with a tick box, each change, and apply to a project copy.
+- **Flush Values**: per-swap estimates that follow Orca's own flush volumes with no hidden contingency, a suggested contingency per swap (dark to light, light to dark, translucent, support, material change) that you can click to use or override, a New value column, an After applying column that shows the whole print or, when selected, each change, and apply to a project copy.
 - **Calibrate**: stepped test prints from 70% of Orca's value, one small 5-layer block per swap, grouped by colour and fitted to your bed. Mark blocks Clean, Streaks or Not sure. Proven values (the lowest clean value, used as printed) are kept per printer and nozzle, with export and import.
 - **Colour Changes**: changes per layer chart, Filament Timeline with layer scrubber, costliest colour changes and changes per object.
 - **Filaments**, **Costs** (prices from filament profiles or typed overrides) and **History** (potential savings per plate, CSV export).
-- **Settings**: read-only printer link (Bambu Lab LAN MQTT, Moonraker, OctoPrint), timings per printer model, and Appearance (Default, Orca theme or Custom; text font and size; currency).
+- **Settings**: read-only **Live Link** to your printer (Bambu Lab LAN MQTT, Moonraker, OctoPrint), timings per printer model, and Appearance (Default, Orca theme or Custom; text font and size; currency).
 - Buttons use the theme's accent: Purgatory's palette by default, Orca's own accent only with the Orca theme.
 
 ### Please note
