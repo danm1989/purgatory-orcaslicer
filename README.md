@@ -5,13 +5,13 @@
 <p align="center"><em>Where your print waits for judgement.</em></p>
 
 <p align="center">
-  <a href="https://github.com/danm1989/purgatory-orcaslicer/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/danm1989/purgatory-orcaslicer/total?style=flat-square&color=7E86F0"></a>
-  <a href="https://github.com/danm1989/purgatory-orcaslicer/releases"><img alt="Release" src="https://img.shields.io/github/v/release/danm1989/purgatory-orcaslicer?include_prereleases&style=flat-square&color=7E86F0"></a>
-  <img alt="Status: release candidate" src="https://img.shields.io/badge/status-release%20candidate-E0A84B?style=flat-square">
-  <a href="LICENSE"><img alt="Licence: PolyForm Shield 1.0.0" src="https://img.shields.io/badge/licence-PolyForm%20Shield%201.0.0-7E86F0?style=flat-square"></a>
-  <img alt="OrcaSlicer 2.6+" src="https://img.shields.io/badge/OrcaSlicer-2.6%2B-5A61C9?style=flat-square">
+  <a href="https://cloud.orcaslicer.com/p/3cdf713da63c"><img alt="OrcaCloud Subscribers" src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fapi.orcaslicer.com%2Fapi%2Fv1%2Fplugins%2Fshare%2F3cdf713da63c&query=%24.subscriber_count&label=OrcaCloud%20Subscribers&style=flat-square&color=7E86F0&cacheSeconds=3600"></a>
+  <a href="https://cloud.orcaslicer.com/p/3cdf713da63c"><img alt="OrcaCloud Likes" src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fapi.orcaslicer.com%2Fapi%2Fv1%2Fplugins%2Fshare%2F3cdf713da63c&query=%24.like_count&label=Likes&style=flat-square&color=7E86F0&cacheSeconds=3600"></a>
+  <a href="https://cloud.orcaslicer.com/p/3cdf713da63c"><img alt="Release" src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fapi.orcaslicer.com%2Fapi%2Fv1%2Fplugins%2Fshare%2F3cdf713da63c&query=%24.version&label=Release&prefix=v&style=flat-square&color=7E86F0&cacheSeconds=3600"></a>
+  <a href="LICENSE"><img alt="Licence: PolyForm Shield 1.0.0" src="https://img.shields.io/badge/Licence-PolyForm%20Shield%201.0.0-7E86F0?style=flat-square"></a>
+  <img alt="OrcaSlicer 2.5+" src="https://img.shields.io/badge/OrcaSlicer-2.5%2B-5A61C9?style=flat-square">
   <img alt="Python, single file" src="https://img.shields.io/badge/python-single%20file-3776AB?style=flat-square&logo=python&logoColor=white">
-  <img alt="No extra packages" src="https://img.shields.io/badge/dependencies-none-2E9E6A?style=flat-square">
+  <img alt="No extra packages" src="https://img.shields.io/badge/Dependencies-none-2E9E6A?style=flat-square">
 </p>
 
 Purgatory is an OrcaSlicer plugin that shows where your purge goes on multi-colour prints, helps you find the lowest flush each colour swap really needs, and tracks the time, filament and money you could save.
@@ -19,7 +19,7 @@ Purgatory is an OrcaSlicer plugin that shows where your purge goes on multi-colo
 **Calibrate once. Save time.**
 
 > [!WARNING]
-> Individual results will vary greatly on your printer, there is no exact science. Your time savings could be less than our test print, or offer no savings at all. Please read [Downsides](#downsides) before you rely on it, and [report anything odd](https://github.com/danm1989/purgatory-orcaslicer/issues).
+> Individual results will vary greatly on your printer, there is no exact science. Your time savings could be less than the reference test print, or offer no savings at all. Please read [Downsides](#downsides) before you rely on it, and [report anything odd](https://github.com/danm1989/purgatory-orcaslicer/issues).
 
 ---
 
@@ -31,15 +31,15 @@ Purgatory helps most where a colour change means pushing filament through a shar
 - **IDEX printers**
 - **Single-nozzle printers with an AMS or MMU** (Bambu AMS, Happy Hare, AFC and similar)
 
-Printers that swap whole hotends, like the Bambu Lab H2C with its Vortek rack, already purge very little, so there's less for Purgatory to cut.
+Printers that swap toolheads and hotends, like the Snapmaker U1 or Bambu Lab H2C, already purge very little, so there's no gain here.
 
 ## Potential savings
 
-On our **Majora's Mask test print**\* (8 colours, about 75 h, Bambu Lab X2D, 4 colour swaps calibrated), Purgatory's proven flush values showed the potential to save, per print:
+Our test print was the **Majora's Mask**\* (8 colours, about 75 h, Bambu Lab X2D, 4 colour swaps calibrated), Purgatory's proven flush values showed the potential to save, per print:
 
 | Less purge | Less flushing time | Filament cost |
 |---:|---:|---:|
-| **212 g** | **4 h 45 m** | **£4.87** |
+| **212 g** | **4 h 45 m** | **4.87** |
 
 Out of the box, Purgatory's suggestions match OrcaSlicer's own filament-saving defaults. The savings above only come once you **calibrate** your swaps and prove they need less than Orca's values.
 
@@ -53,7 +53,7 @@ Out of the box, Purgatory's suggestions match OrcaSlicer's own filament-saving d
 
 ## What it does
 
-Purgatory adds a **Purgatory** tab to OrcaSlicer. Slice a plate and it reads the result. It never edits your G-code or your open project: anything it changes is written to a copy you choose to open.
+Purgatory adds a **Purgatory** tab to OrcaSlicer. Slice a plate and it reads the result.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/overview-dark.png">
@@ -142,7 +142,7 @@ A running log of potential savings, one entry per plate. The first flush seen fo
 
 ## Install
 
-**From Orca Cloud:** subscribe to Purgatory in the Plugin Hub, then in OrcaSlicer open ***File > Plugins***, click ***Refresh*** and select ***Activate***.
+**From Orca Cloud:** subscribe to [Purgatory on Orca Cloud](https://cloud.orcaslicer.com/p/3cdf713da63c) or in the Plugin Hub, then in OrcaSlicer open ***File > Plugins***, click ***Refresh*** and select ***Activate***.
 
 **Manually:** download the file for your system from the [latest release](https://github.com/danm1989/purgatory-orcaslicer/releases/latest), then in OrcaSlicer go to ***File > Plugins > Install local plugin*** and pick it.
 
@@ -155,7 +155,7 @@ A running log of potential savings, one entry per plate. The first flush seen fo
 | macOS (Apple silicon) | `purgatory_macosx_arm64.py` |
 | macOS (Intel) | `purgatory_macosx_x86_64.py` |
 
-The files are identical apart from the build name. Needs OrcaSlicer 2.6 or newer and no extra Python packages. Slice a multi-colour plate and open the **Purgatory** tab.
+The files are identical apart from the build name. Needs OrcaSlicer 2.5 or newer and no extra Python packages. Slice a multi-colour plate and open the **Purgatory** tab.
 
 Settings, proven values and history are stored in Purgatory's data folder (`flush.json`, `calibration.json`, `prices.json`, `timings.json`, `history.json`).
 
